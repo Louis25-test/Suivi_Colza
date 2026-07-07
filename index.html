@@ -1102,27 +1102,30 @@ const CONTEXTE_FIELDS=[
   {k:"apportOrgDate",l:"Apport organique – Date d'apport"},
 ];
 function exportReleveCSV(){
-  const rows=[["Parcelle","Commune","Culture","Date","Type","Valeur","Auteur"]];
+  const rows=[["Parcelle","Commune","Culture","Date","Stade","Saison","Concerné","Modalité","Valeur","Auteur"]];
   DB.parcels.forEach(p=>{
     const parcelNom=p.nom, commune=p.commune||"", culture=p.culture||"";
     const ctx=p.contexte||{};
     CONTEXTE_FIELDS.forEach(f=>{
       const v=ctx[f.k];
-      if(v!==undefined && v!==null && String(v).trim()!=="") rows.push([parcelNom,commune,culture,"",f.l,String(v),"—"]);
+      if(v!==undefined && v!==null && String(v).trim()!=="")
+        rows.push([parcelNom,commune,culture,"","","",f.l,"Contexte parcelle",String(v),"—"]);
     });
     const obs=(DB.observations||[]).filter(o=>o.parcelId===p.id).slice().sort((a,b)=>a.date.localeCompare(b.date));
     const themes=getAllThemesFlat(culture);
     obs.forEach(o=>{
       const a=userById(o.auteurId), auteur=a?a.nom:"—";
-      if(o.commentaire) rows.push([parcelNom,commune,culture,o.date,"Commentaire",o.commentaire,auteur]);
+      const stade=o.stade||"";
+      if(o.commentaire) rows.push([parcelNom,commune,culture,o.date,stade,"","Commentaire","",o.commentaire,auteur]);
       (o.items||[]).forEach(it=>{
         const th=themes.find(t=>t.id===it.themeId);
         const champs=it.precisionId&&th?(th.precisions||[]).find(pr=>pr.id===it.precisionId)?.champs:th?.champs;
-        const label=it.themeLabel+(it.precisionLabel?" · "+it.precisionLabel:"");
+        const saison=it.precisionLabel?it.themeLabel:"";
+        const concerne=it.precisionLabel||it.themeLabel;
         Object.entries(it.data||{}).forEach(([k,v])=>{
           const f=(champs||[]).find(c=>c.k===k);
-          const champLabel=f?f.l:k;
-          rows.push([parcelNom,commune,culture,o.date,label+" — "+champLabel,String(v),auteur]);
+          const modalite=f?f.l:k;
+          rows.push([parcelNom,commune,culture,o.date,stade,saison,concerne,modalite,String(v),auteur]);
         });
       });
     });
