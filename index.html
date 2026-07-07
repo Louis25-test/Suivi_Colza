@@ -623,8 +623,6 @@ function parcelDetailCard(id){
       <div class="meta">${esc(p.commune)} · <span class="pill">${esc(p.culture)}</span></div>
       <div class="mono meta" style="margin-top:6px">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div>
       ${cre?`<div class="meta" style="margin-top:6px">Ajoutée par ${esc(cre.nom.split(" ")[0])}</div>`:""}
-      ${(p.contexte&&p.contexte.exploitation)?`<div class="meta" style="margin-top:4px">🏠 ${esc(p.contexte.exploitation)}${p.contexte.agriculteur?" · "+esc(p.contexte.agriculteur):""}</div>`:""}
-      ${(p.contexte&&p.contexte.surface)?`<div class="meta">📐 ${esc(p.contexte.surface)} ha</div>`:""}
       ${(p.contexte&&p.contexte.typeSol)?`<div class="meta">🌱 Sol : ${esc(p.contexte.typeSol)}</div>`:""}
       ${(p.contexte&&p.contexte.cultPrec)?`<div class="meta">🔄 Précédent : ${esc(p.contexte.cultPrec)}</div>`:""}
       ${(p.contexte&&(p.contexte.apportOrgProduit||p.contexte.apportOrgDose||p.contexte.apportOrgDate))?`<div class="meta">💧 Apport organique : ${esc([p.contexte.apportOrgProduit,p.contexte.apportOrgDose].filter(Boolean).join(" · "))}${p.contexte.apportOrgDate?" ("+fmtDate(p.contexte.apportOrgDate)+")":""}</div>`:""}
@@ -654,13 +652,6 @@ function openParcelContexte(id){
     <div class="fp-body${open?' open':''}">${body}</div></div>`;
   openModal({html:()=>`
     <div class="mhead"><div><h3>Contexte — ${esc(p.nom)}</h3><div class="meta">${esc(p.culture)}</div></div><button class="close" onclick="closeModal()">×</button></div>
-    ${acc('🏠 Identification',`<div class="fp-grid">
-      <div class="fp-field"><label>Exploitation</label>${v('exploitation','Nom de l\'exploitation')}</div>
-      <div class="fp-field"><label>Technicien référent</label>${v('technicien','Nom du technicien')}</div>
-      <div class="fp-field"><label>Agriculteur</label>${v('agriculteur','Nom de l\'agriculteur')}</div>
-      <div class="fp-field"><label>Surface (ha)</label>${v('surface','Ex. 12.5')}</div>
-      <div class="fp-field full"><label>Coordonnées GPS</label>${v('gps',p.lat.toFixed(5)+', '+p.lng.toFixed(5))}</div>
-    </div>`,true)}
     ${acc('🌱 Sol',`<div class="fp-grid">
       <div class="fp-field"><label>Type de sol</label>${v('typeSol','Ex. Limon argileux')}</div>
       <div class="fp-field"><label>Texture</label>${v('texture','Ex. Argilo-limoneux')}</div>
@@ -669,7 +660,7 @@ function openParcelContexte(id){
       <div class="fp-field"><label>pH</label>${v('ph','Ex. 6.8')}</div>
       <div class="fp-field"><label>Matière organique (%)</label>${v('mo','Ex. 2.4')}</div>
       <div class="fp-field full"><label>Historique d'analyses</label><textarea rows="2" placeholder="Résultats, dates d'analyses…" onchange="pctx_buf['analyses']=this.value">${esc(c.analyses||'')}</textarea></div>
-    </div>`)}
+    </div>`,true)}
     ${acc('🔄 Historique cultural',`<div class="fp-grid">
       <div class="fp-field"><label>Culture précédente</label>${v('cultPrec','Ex. Orge d\'hiver')}</div>
       <div class="fp-field"><label>Rotation</label>${v('rotation','Ex. Colza – Blé – Orge')}</div>
@@ -1080,11 +1071,6 @@ function csvEscape(v){
   return s;
 }
 const CONTEXTE_FIELDS=[
-  {k:"exploitation",l:"Identification – Exploitation"},
-  {k:"technicien",l:"Identification – Technicien référent"},
-  {k:"agriculteur",l:"Identification – Agriculteur"},
-  {k:"surface",l:"Identification – Surface (ha)"},
-  {k:"gps",l:"Identification – Coordonnées GPS"},
   {k:"typeSol",l:"Sol – Type de sol"},
   {k:"texture",l:"Sol – Texture"},
   {k:"profondeur",l:"Sol – Profondeur (cm)"},
@@ -1252,12 +1238,6 @@ function openAddParcel(lat,lng){
     <div class="btnrow" style="margin-bottom:10px"><button class="btn sm" onclick="useMyLocation()">📍 Utiliser ma position</button></div>
     <div class="hint" style="margin-bottom:14px">« Utiliser ma position » remplit les coordonnées via le GPS si vous êtes sur la parcelle.</div>
     <div class="sectionlabel" style="margin-top:4px;margin-bottom:8px">Contexte de la parcelle</div>
-    ${acc('🏠 Identification',`<div class="fp-grid">
-      <div class="fp-field"><label>Exploitation</label>${v('exploitation','Nom de l\'exploitation')}</div>
-      <div class="fp-field"><label>Technicien référent</label>${v('technicien','Nom du technicien')}</div>
-      <div class="fp-field"><label>Agriculteur</label>${v('agriculteur','Nom de l\'agriculteur')}</div>
-      <div class="fp-field"><label>Surface (ha)</label>${v('surface','Ex. 12.5')}</div>
-    </div>`,true)}
     ${acc('🌱 Sol',`<div class="fp-grid">
       <div class="fp-field"><label>Type de sol</label>${v('typeSol','Ex. Limon argileux')}</div>
       <div class="fp-field"><label>Texture</label>${v('texture','Ex. Argilo-limoneux')}</div>
@@ -1266,7 +1246,7 @@ function openAddParcel(lat,lng){
       <div class="fp-field"><label>pH</label>${v('ph','Ex. 6.8')}</div>
       <div class="fp-field"><label>Matière organique (%)</label>${v('mo','Ex. 2.4')}</div>
       <div class="fp-field full"><label>Historique d'analyses</label><textarea rows="2" placeholder="Résultats, dates d'analyses…" onchange="ap_ctx['analyses']=this.value"></textarea></div>
-    </div>`)}
+    </div>`,true)}
     ${acc('🔄 Historique cultural',`<div class="fp-grid">
       <div class="fp-field"><label>Culture précédente</label>${v('cultPrec','Ex. Orge d\'hiver')}</div>
       <div class="fp-field"><label>Rotation</label>${v('rotation','Ex. Colza – Blé – Orge')}</div>
