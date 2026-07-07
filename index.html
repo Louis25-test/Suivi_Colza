@@ -491,10 +491,6 @@ function addTeammateForm(hideCancel){
   return `
     <div class="sectionlabel" style="margin-top:18px">${hideCancel?"Première personne":"Nouveau·elle collègue"}</div>
     <div class="field"><label>Nom complet</label><input id="su_nom" placeholder="Prénom Nom"></div>
-    <div class="row2">
-      <div class="field"><label>E-mail</label><input id="su_email" type="email" placeholder="@terrena.fr"></div>
-      <div class="field"><label>Téléphone</label><input id="su_tel" type="tel" placeholder="06 …"></div>
-    </div>
     <div class="field"><label>Profil</label><select id="su_role">
       <option value="expert">Expert</option><option value="referent">Référent</option><option value="apprenti">Apprenti</option></select></div>
     <div class="btnrow">
@@ -503,13 +499,11 @@ function addTeammateForm(hideCancel){
     </div>`;
 }
 function doAddTeammate(){
-  const nom=$("#su_nom").value.trim(), email=$("#su_email").value.trim(), tel=$("#su_tel").value.trim();
+  const nom=$("#su_nom").value.trim();
   const role=$("#su_role").value;
   if(!nom){toast("Indiquez le nom");return;}
-  if(email && !/^[^@]+@[^@]+\.[^@]+$/.test(email)){toast("E-mail invalide");return;}
-  if(email && DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){toast("Cet e-mail est déjà utilisé");return;}
   const id=nextId("u");
-  DB.users.push({id,nom,email,tel,role});
+  DB.users.push({id,nom,email:"",tel:"",role});
   showAddTeammate=false; CUR=id; saveDB(); saveSession(); toast("Bienvenue "+nom.split(" ")[0]+" !"); render();
 }
 function setSession(id){ CUR=id; saveSession(); TAB="carte"; toast("Bonjour "+userById(id).nom.split(" ")[0]+" !"); render(); }
@@ -522,9 +516,7 @@ function openProfile(){
       <h3 style="margin:0">${esc(u.nom)}</h3>
       <div class="meta"><span class="role ${u.role}">${roleLabel(u.role)}</span></div></div></div>
       <button class="close" onclick="closeModal()">×</button></div>
-    ${u.email?`<div class="meta" style="margin-bottom:4px">✉️ ${esc(u.email)}</div>`:""}
-    ${u.tel?`<div class="meta" style="margin-bottom:16px">📱 ${esc(u.tel)}</div>`:""}
-    <button class="btn" style="width:100%" onclick="logout()">Changer de personne</button>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="logout()">Changer de personne</button>
   `});
 }
 
